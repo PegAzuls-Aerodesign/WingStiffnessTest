@@ -156,7 +156,7 @@ def camera_calibration(images_path: str, npz_path: str = 'assets\\output\\camera
       if not object_points or not image_points:
          raise ValueError("No valid chessboard corners found in the provided images.")
       
-   ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(object_points, image_points, gray.shape[::-1], None, None)
+   ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(object_points, image_points, (3024, 4032), None, None)
    if not ret:
       raise RuntimeError("Camera calibration failed. Please check the input images and parameters.")
    

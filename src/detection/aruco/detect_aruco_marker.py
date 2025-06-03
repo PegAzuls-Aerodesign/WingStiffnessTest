@@ -25,8 +25,6 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) ->
    corners, ids, rejectedImgPoints = aruco_detector.detectMarkers(gray)
    
    if ids is not None:
-      aruco.drawDetectedMarkers(image, corners, ids)
       return corners, ids, rejectedImgPoints
-   else:
-      print("No markers detected.")
-      return None, None, None
+   
+   return None, None, None

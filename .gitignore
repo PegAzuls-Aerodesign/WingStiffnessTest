@@ -1,1 +1,6 @@
 .venv
+.vscode
+camera_params.npz
+
+# python
+__pycache__/

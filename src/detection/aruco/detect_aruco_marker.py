@@ -21,9 +21,9 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) ->
    parameters = aruco.DetectorParameters()
    
    aruco_detector = aruco.ArucoDetector(aruco_dict, parameters)
-   
+
    corners, ids, rejectedImgPoints = aruco_detector.detectMarkers(gray)
-   
+
    if ids is not None:
       return corners, ids, rejectedImgPoints
    

@@ -7,7 +7,7 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) ->
    
    Args:
       image (str): Path to the input image.
-      aruco_dict_type (str): Type of ArUco dictionary to use. Default is "DICT_6X6_250".
+      aruco_dict_type (str): Type of ArUco dictionary to use. Default is "DICT_6X6_50".
    Returns:
       tuple: The processed image, corners, and IDs of detected markers.
    '''

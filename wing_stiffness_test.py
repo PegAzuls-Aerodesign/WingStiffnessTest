@@ -12,12 +12,12 @@ camera_data = camera_calibration(
    charuco=False
 )
 
-video_source='assets\\input\\videos_test\\multiple-arucos.mp4'
+video_source='assets\\input\\videos_test\\samsung_a16_1.mp4'
 
 video_poses = capture_video(
    camera_matrix=camera_data['camera_matrix'],
    dist_coeffs=camera_data['dist_coeffs'],
-   marker_length=0.035,
+   marker_length=0.034,
    video_source=video_source,
 )
 

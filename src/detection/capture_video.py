@@ -1,5 +1,6 @@
 import cv2
 from cv2 import aruco
+from .aruco.estimate_pose_single_markers import estimate_pose_single_markers
 import numpy as np
 import csv
 import os
@@ -47,8 +48,9 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
 
       corners, ids, rejectedImgPoints = detect_aruco_marker(img)
 
-      if ids is not None:         
-         rvecs, tvecs, _ = aruco.estimatePoseSingleMarkers(corners, marker_length, camera_matrix, dist_coeffs)
+      if ids is not None: 
+    
+         rvecs, tvecs = estimate_pose_single_markers(corners, marker_length, camera_matrix, dist_coeffs)
          
          for i in range(len(ids)):
             marker_id = int(ids[i][0])

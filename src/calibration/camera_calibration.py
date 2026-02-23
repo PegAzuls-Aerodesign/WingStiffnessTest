@@ -106,6 +106,8 @@ def camera_calibration(images_path: str, npz_path: str = 'assets/output/camera_p
       images_extension (str, optional): File extension of the images to be used for calibration.
       charuco (bool, optional): If True, use Charuco board for calibration instead of chessboard.
    '''
+
+   npz_path = npz_path.replace('.npz', f'_{images_path.split("/")[-1]}.npz')
    
    if glob.glob(npz_path):
       camera_params = load_camera_params(npz_path)

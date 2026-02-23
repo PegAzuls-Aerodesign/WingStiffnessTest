@@ -43,7 +43,6 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
       
       frame_count += 1
 
-      # TO-DO: implement undistortion image here
       cv2.undistort(img, camera_matrix, dist_coeffs)
 
       corners, ids, rejectedImgPoints = detect_aruco_marker(img)
@@ -70,12 +69,12 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
                   writer.writerow({
                      'frame': frame_count,
                      'marker_id': marker_id,
-                     'tvec_x': tvec[0],
-                     'tvec_y': tvec[1],
-                     'tvec_z': tvec[2],
-                     'rvec_x': rvec[0],
-                     'rvec_y': rvec[1],
-                     'rvec_z': rvec[2]
+                     'tvec_x': tvec[0] * 100,
+                     'tvec_y': tvec[1] * 100,
+                     'tvec_z': tvec[2] * 100,
+                     'rvec_x': rvec[0] * 180 / np.pi,
+                     'rvec_y': rvec[1] * 180 / np.pi,
+                     'rvec_z': rvec[2] * 180 / np.pi
                   })
 
             cv2.drawFrameAxes(img, camera_matrix, dist_coeffs, rvecs[i], tvecs[i], marker_length * 0.5, thickness=2)

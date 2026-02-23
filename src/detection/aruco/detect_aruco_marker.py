@@ -20,6 +20,8 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) ->
    aruco_dict = aruco.getPredefinedDictionary(aruco_dict_type)
    parameters = aruco.DetectorParameters()
    
+   parameters.cornerRefinementMethod = aruco.CORNER_REFINE_CONTOUR
+   
    aruco_detector = aruco.ArucoDetector(aruco_dict, parameters)
 
    corners, ids, rejectedImgPoints = aruco_detector.detectMarkers(gray)

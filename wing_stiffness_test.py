@@ -6,18 +6,18 @@ from src.data_processing.deflection import calculate_deflection
 import numpy as np
 
 camera_data = camera_calibration(
-   images_path='assets/input/images_calibration/chessboard/samsung_a16',
+   images_path='assets/input/images_calibration/chessboard/samsung_a55',
    chessboard_size=(8, 6),
-   images_extension='jpeg',
+   images_extension='jpg',
    charuco=False
 )
 
-video_source='assets/input/videos_test/samsung_a16_1.mp4'
+video_source='assets/input/videos_test/samsung_a55_4x4.mp4'
 
 video_poses = capture_video(
    camera_matrix=camera_data['camera_matrix'],
    dist_coeffs=camera_data['dist_coeffs'],
-   marker_length=0.034,
+   marker_length=0.011,
    video_source=video_source,
 )
 

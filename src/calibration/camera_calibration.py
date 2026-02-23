@@ -132,33 +132,40 @@ def camera_calibration(images_path: str, npz_path: str = 'assets/output/camera_p
       objp = np.zeros((chessboard_size[1]*chessboard_size[0],3), np.float32)
       objp[:,:2] = np.mgrid[0:chessboard_size[0],0:chessboard_size[1]].T.reshape(-1,2)
       
-      for fname in images:
-         img = cv2.imread(fname)
+      image_size = None
 
-         if img is None:
-            print(f"Error loading image: {fname}. Skipping this image.")
-            continue
-         
-         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-         
-         ret, corners = cv2.findChessboardCorners(gray, chessboard_size, cv2.CALIB_CB_ADAPTIVE_THRESH + cv2.CALIB_CB_NORMALIZE_IMAGE) # flag to improve corner detection
-         
-         if ret:
-            object_points.append(objp)
-            corners2 = cv2.cornerSubPix(gray, corners, (11,11), (-1,-1), criteria)
-            image_points.append(corners2)
-            
-            cv2.drawChessboardCorners(img, chessboard_size, corners2, ret)
-            
-            cv2.imshow('img', img)
-            cv2.waitKey(1000)
-            
-      cv2.destroyAllWindows()
+   for i, fname in enumerate(images):
+      img = cv2.imread(fname)
+      if img is None: continue
       
-      if not object_points or not image_points:
-         raise ValueError("No valid chessboard corners found in the provided images.")
+      if image_size is None:
+         image_size = img.shape[:2][::-1]
+
+      gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
       
-   ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(object_points, image_points, (3024, 4032), None, None)
+      ret, corners = cv2.findChessboardCorners(gray, chessboard_size, 
+                         cv2.CALIB_CB_ADAPTIVE_THRESH + cv2.CALIB_CB_FAST_CHECK + cv2.CALIB_CB_NORMALIZE_IMAGE)
+      
+      if ret:
+         object_points.append(objp)
+         corners2 = cv2.cornerSubPix(gray, corners, (11,11), (-1,-1), criteria)
+         image_points.append(corners2)
+         print(f"[{i+1}/{len(images)}] Cantos encontrados em: {fname}")
+      else:
+         print(f"[{i+1}/{len(images)}] Falha na detecção: {fname}")
+
+      del img
+      del gray
+
+   cv2.destroyAllWindows()
+   
+   if not object_points or not image_points:
+      raise ValueError("No valid chessboard corners found in the provided images.")
+   
+   ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(
+       object_points, image_points, image_size, None, None
+   )
+
    if not ret:
       raise RuntimeError("Camera calibration failed. Please check the input images and parameters.")
    

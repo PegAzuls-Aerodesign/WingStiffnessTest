@@ -6,13 +6,13 @@ from src.data_processing.deflection import calculate_deflection
 import numpy as np
 
 camera_data = camera_calibration(
-   images_path='assets\\input\\images_calibration\\chessboard\\iphone_xr',
+   images_path='assets/input/images_calibration/chessboard/samsung_a16',
    chessboard_size=(8, 6),
    images_extension='jpeg',
    charuco=False
 )
 
-video_source='assets\\input\\videos_test\\samsung_a16_1.mp4'
+video_source='assets/input/videos_test/samsung_a16_1.mp4'
 
 video_poses = capture_video(
    camera_matrix=camera_data['camera_matrix'],
@@ -21,9 +21,9 @@ video_poses = capture_video(
    video_source=video_source,
 )
 
-plot = False
+plot = True
 
-df = load_data('assets\\output\\aruco_poses.csv')
+df = load_data('assets/output/aruco_poses.csv')
 print(df)
 
 for marker in df['marker_id'].unique():

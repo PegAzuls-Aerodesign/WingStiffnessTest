@@ -22,7 +22,7 @@ def create_aruco(marker_id: int, marker_size: int = 200, dictionary_type: str = 
    marker_image = aruco.generateImageMarker(aruco_dict, marker_id, marker_size, marker_image)
    
    if save:
-      filename = f"assets\\output\\aruco_marker_{marker_id}.png"
+      filename = f"assets/output/aruco_marker_{marker_id}.png"
       cv2.imwrite(filename, marker_image)
       print(f"Marker saved as {filename}")
    

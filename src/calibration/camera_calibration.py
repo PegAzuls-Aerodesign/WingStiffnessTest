@@ -95,7 +95,7 @@ def reprojection_error(object_points: list, image_points: list, rvecs: list, tve
 
 # TO-DO: Implement undistortion function
 
-def camera_calibration(images_path: str, npz_path: str = 'assets\\output\\camera_params.npz', chessboard_size: tuple = (9, 6), images_extension: str = 'jpg', charuco: bool = False) -> dict:
+def camera_calibration(images_path: str, npz_path: str = 'assets/output/camera_params.npz', chessboard_size: tuple = (9, 6), images_extension: str = 'jpg', charuco: bool = False) -> dict:
    '''
    Camera calibration using chessboard/Charuco board images.
    

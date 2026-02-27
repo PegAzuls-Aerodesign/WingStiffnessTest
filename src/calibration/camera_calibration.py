@@ -100,7 +100,7 @@ def reprojection_error(object_points: list, image_points: list, rvecs: list, tve
 def camera_calibration(
     images_path: str, 
     npz_path: str = 'assets/output/camera_params.npz', 
-    chessboard_size: tuple = (9, 6), # ATENÇÃO: Se refere a CANTOS INTERNOS
+    chessboard_size: tuple = (9, 6),
     images_extension: str = 'jpg', 
     charuco: bool = False,
     aruco_dict_type: int = ArucoEnum.DICT_6X6_50.value,
@@ -139,19 +139,15 @@ def camera_calibration(
         images = glob.glob(f"{images_path}/*.{images_extension}")
         images.sort()
     except Exception as e:
-        raise FileNotFoundError(f"Erro ao carregar imagens de {images_path}: {e}")
+        raise FileNotFoundError(f"Error accessing images in {images_path}: {str(e)}")
     
     if not images:
-        raise ValueError(f"Nenhuma imagem encontrada em {images_path} com a extensão {images_extension}")
+        raise ValueError(f"No images found in {images_path} with extension {images_extension}. Please check the path and file extension.")
 
-    # ==========================================
-    # CONFIGURAÇÃO FORA DO LOOP
-    # ==========================================
     if charuco:
         dictionary = cv2.aruco.getPredefinedDictionary(ArucoEnum(aruco_dict_type).value)
         
-        # CORREÇÃO 1: CharucoBoard espera o número de QUADRADOS físicos.
-        # Um chessboard de 9x6 cantos internos possui 10x7 quadrados.
+        # CharucoBoard expects number of squares, which is one more than the number of inner corners (used in chessboard)
         charuco_squares = (chessboard_size[0] + 1, chessboard_size[1] + 1)
         board = cv2.aruco.CharucoBoard(charuco_squares, square_length, marker_length, dictionary)
 
@@ -162,7 +158,6 @@ def camera_calibration(
         params.adaptiveThreshWinSizeMin = 3
         params.adaptiveThreshWinSizeMax = 23
         
-        # CORREÇÃO 2: Passar os parâmetros de refinamento para o CharucoDetector
         charuco_params = cv2.aruco.CharucoParameters()
         charuco_detector = cv2.aruco.CharucoDetector(board, charuco_params, params)
         
@@ -183,14 +178,12 @@ def camera_calibration(
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         
         if charuco:
-            # CORREÇÃO 3: O CharucoDetector faz a detecção dos markers e a interpolação de uma vez só
             charuco_corners, charuco_ids, marker_corners, marker_ids = charuco_detector.detectBoard(gray)
 
-            # Debug visual (Opcional, mudei o waitKey para 1 para não travar o loop para sempre)
+            # Debug
             if marker_ids is not None and len(marker_ids) > 0:
                img_debug = cv2.aruco.drawDetectedMarkers(img.copy(), marker_corners, marker_ids)
                
-               # Se também achou cantos charuco, desenha eles pra gente ver a mágica acontecendo
                if charuco_corners is not None and len(charuco_corners) > 0:
                    img_debug = cv2.aruco.drawDetectedCornersCharuco(img_debug, charuco_corners, charuco_ids, (0, 255, 0))
                
@@ -199,19 +192,16 @@ def camera_calibration(
                    img_debug = cv2.resize(img_debug, (0, 0), fx=scale_factor, fy=scale_factor)
                    
                cv2.imshow("Debug Detect", img_debug)
-               cv2.waitKey(500) # Mostra por 500ms e avança. Mude para 0 se quiser pausar manualmente.
+               cv2.waitKey(500)
             
             if charuco_ids is not None and len(charuco_ids) > 4:
-                # O PULO DO GATO DA VERSÃO NOVA:
-                # O board cruza os cantos 2D com a geometria 3D real da placa
                 obj_points, img_points = board.matchImagePoints(charuco_corners, charuco_ids)
                 
-                # Adicionamos nas listas unificadas (as mesmas do Chessboard)
                 all_object_points.append(obj_points)
                 all_image_points.append(img_points)
-                print(f"[{i+1}/{len(images)}] Charuco detectado: {fname} (Cantos: {len(charuco_ids)})")
+                print(f"[{i+1}/{len(images)}] Charuco detected: {fname} (Corners: {len(charuco_ids)})")
             else:
-                print(f"[{i+1}/{len(images)}] Poucos cantos Charuco em: {fname}")
+                print(f"[{i+1}/{len(images)}] Failed to detect Charuco board: {fname} (Detected corners: {len(charuco_ids) if charuco_ids is not None else 0})")
         else:
             ret, corners = cv2.findChessboardCorners(gray, chessboard_size, 
                          cv2.CALIB_CB_ADAPTIVE_THRESH + cv2.CALIB_CB_FAST_CHECK + cv2.CALIB_CB_NORMALIZE_IMAGE)
@@ -220,32 +210,31 @@ def camera_calibration(
                 all_object_points.append(objp)
                 corners2 = cv2.cornerSubPix(gray, corners, (11, 11), (-1, -1), criteria)
                 all_image_points.append(corners2)
-                print(f"[{i+1}/{len(images)}] Chessboard detectado: {fname}")
+                print(f"[{i+1}/{len(images)}] Chessboard detected: {fname}")
             else:
-                print(f"[{i+1}/{len(images)}] Falha na detecção: {fname}")
+                print(f"[{i+1}/{len(images)}] Failed to detect Chessboard: {fname}")
 
     cv2.destroyAllWindows()
     
-    # Processo de Calibração Final Unificado
     if not all_object_points:
-        raise ValueError("Nenhum canto válido encontrado nas imagens (Chessboard ou Charuco).")
+        raise ValueError("No valid calibration images found. Please check the images and ensure the calibration pattern is clearly visible.")
         
     ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(
         all_object_points, all_image_points, image_size, None, None
     )
 
     if not ret:
-        raise RuntimeError("A calibração falhou. Verifique as imagens e parâmetros.")
+        raise RuntimeError("Calibration failed. Please check the input images and parameters.")
     
-    print("Calibração concluída com sucesso.")
+    print("Calibration completed successfully.")
     
     if not charuco:
         mean_error = reprojection_error(all_object_points, all_image_points, rvecs, tvecs, camera_matrix, dist_coeffs)
         if mean_error:
-            print(f"Erro médio de reprojeção: {mean_error:.2f} pixels")
+            print(f"Mean reprojection error: {mean_error:.4f} pixels")
     
     save_camera_params(npz_path, camera_matrix, dist_coeffs, rvecs, tvecs)
-    
+         
     return {
         'camera_matrix': camera_matrix,
         'dist_coeffs': dist_coeffs,

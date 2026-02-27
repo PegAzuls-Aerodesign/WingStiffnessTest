@@ -19,7 +19,7 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = ArucoEnum.DICT_6X6_50
    
    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
    
-   aruco_dict = aruco.getPredefinedDictionary(aruco_dict_type.value)
+   aruco_dict = aruco.getPredefinedDictionary(ArucoEnum(aruco_dict_type).value)
    parameters = aruco.DetectorParameters()
    
    parameters.cornerRefinementMethod = aruco.CORNER_REFINE_CONTOUR

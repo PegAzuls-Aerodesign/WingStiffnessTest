@@ -4,3 +4,7 @@ camera_params.npz
 
 # python
 __pycache__/
+
+# App
+*.npz
+*.csv

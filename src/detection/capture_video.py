@@ -1,13 +1,14 @@
 import cv2
 from cv2 import aruco
 from .aruco.estimate_pose_single_markers import estimate_pose_single_markers
+from .aruco.enum_aruco import ArucoEnum
 import numpy as np
 import csv
 import os
 
 from .aruco.detect_aruco_marker import detect_aruco_marker
 
-def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_length: float =0.035, video_source = 0, font: int = cv2.FONT_HERSHEY_SIMPLEX, output_file: str = 'assets/output/aruco_poses.csv') -> dict:
+def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_length: float =0.035, video_source = 0, font: int = cv2.FONT_HERSHEY_SIMPLEX, output_file: str = 'assets/output/aruco_poses.csv', aruco_dict_type: int = ArucoEnum.DICT_6X6_50) -> dict:
    '''
    Captures video from a specified source and detects ArUco markers in the frames.
    Args:
@@ -17,6 +18,7 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
       video_source (int or str): Video source, can be an integer for webcam or a string for video file path. Default is 0 (webcam).
       font (int): Font type for text display. Default is cv2.FONT_HERSHEY_SIMPLEX.
       output_file (str): Path to the output CSV file for saving detected poses. Default is 'assets/output/aruco_poses.csv'.
+      aruco_dict_type (int): Type of ArUco dictionary to use. Default is 8 (DICT_6X6_50).
    Returns:
       dict: A dictionary containing the detected poses of ArUco markers with frame numbers as keys.
    '''
@@ -45,7 +47,7 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
 
       cv2.undistort(img, camera_matrix, dist_coeffs)
 
-      corners, ids, rejectedImgPoints = detect_aruco_marker(img)
+      corners, ids, rejectedImgPoints = detect_aruco_marker(img, aruco_dict_type=aruco_dict_type)
 
       if ids is not None: 
     
@@ -78,7 +80,7 @@ def capture_video(camera_matrix: np.ndarray, dist_coeffs: np.ndarray, marker_len
                   })
 
             cv2.drawFrameAxes(img, camera_matrix, dist_coeffs, rvecs[i], tvecs[i], marker_length * 0.5, thickness=2)
-            cv2.putText(img, f"Y: {tvec[1] * 100:.3f}cm", (10, 30), font, 0.6, (0, 255, 0), 2)
+            #cv2.putText(img, f"Y: {tvec[1] * 100:.3f}cm", (10, 30), font, 0.6, (0, 255, 0), 2)
             
             # TO-DO: display the variation
             

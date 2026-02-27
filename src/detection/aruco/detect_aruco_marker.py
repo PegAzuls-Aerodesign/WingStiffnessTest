@@ -1,13 +1,15 @@
 import cv2.aruco as aruco
 import cv2
 
-def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) -> tuple:
+from .enum_aruco import ArucoEnum
+
+def detect_aruco_marker(image: str, aruco_dict_type: int = ArucoEnum.DICT_6X6_50) -> tuple:
    '''
    Detects ArUco markers in an image.  
    
    Args:
       image (str): Path to the input image.
-      aruco_dict_type (str): Type of ArUco dictionary to use. Default is "DICT_6X6_50".
+      aruco_dict_type (int): Type of ArUco dictionary to use. Default is 8 (DICT_6X6_50).
    Returns:
       tuple: The processed image, corners, and IDs of detected markers.
    '''
@@ -17,7 +19,7 @@ def detect_aruco_marker(image: str, aruco_dict_type: int = aruco.DICT_6X6_50) ->
    
    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
    
-   aruco_dict = aruco.getPredefinedDictionary(aruco_dict_type)
+   aruco_dict = aruco.getPredefinedDictionary(aruco_dict_type.value)
    parameters = aruco.DetectorParameters()
    
    parameters.cornerRefinementMethod = aruco.CORNER_REFINE_CONTOUR

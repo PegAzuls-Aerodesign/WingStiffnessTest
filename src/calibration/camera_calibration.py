@@ -132,8 +132,6 @@ def camera_calibration(
     
     all_object_points = [] 
     all_image_points = []  
-    all_charuco_corners = [] 
-    all_charuco_ids = []     
     
     try:
         images = glob.glob(f"{images_path}/*.{images_extension}")
@@ -151,7 +149,7 @@ def camera_calibration(
         charuco_squares = (chessboard_size[0] + 1, chessboard_size[1] + 1)
         board = cv2.aruco.CharucoBoard(charuco_squares, square_length, marker_length, dictionary)
 
-        board.setLegacyPattern(True)
+        #board.setLegacyPattern(True)
         
         params = cv2.aruco.DetectorParameters()
         params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_CONTOUR 
@@ -192,7 +190,7 @@ def camera_calibration(
                    img_debug = cv2.resize(img_debug, (0, 0), fx=scale_factor, fy=scale_factor)
                    
                cv2.imshow("Debug Detect", img_debug)
-               cv2.waitKey(500)
+               cv2.waitKey(0)
             
             if charuco_ids is not None and len(charuco_ids) > 4:
                 obj_points, img_points = board.matchImagePoints(charuco_corners, charuco_ids)
@@ -227,14 +225,18 @@ def camera_calibration(
         raise RuntimeError("Calibration failed. Please check the input images and parameters.")
     
     print("Calibration completed successfully.")
+    print(f"Camera Matrix:\n{camera_matrix}")
+    print(f"Distortion Coefficients:\n{dist_coeffs.ravel()}")
+    print(f"Rotation Vectors:\n{rvecs}")
+    print(f"Translation Vectors:\n{tvecs}")
+    print(f"RMS re-projection error: {ret:.4f} pixels")
     
-    if not charuco:
-        mean_error = reprojection_error(all_object_points, all_image_points, rvecs, tvecs, camera_matrix, dist_coeffs)
-        if mean_error:
-            print(f"Mean reprojection error: {mean_error:.4f} pixels")
+    # mean_error = reprojection_error(all_object_points, all_image_points, rvecs, tvecs, camera_matrix, dist_coeffs)
+    # if mean_error:
+    #  print(f"Mean reprojection error: {mean_error:.4f} pixels")
     
     save_camera_params(npz_path, camera_matrix, dist_coeffs, rvecs, tvecs)
-         
+
     return {
         'camera_matrix': camera_matrix,
         'dist_coeffs': dist_coeffs,

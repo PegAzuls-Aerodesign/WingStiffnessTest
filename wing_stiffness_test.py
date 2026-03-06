@@ -8,21 +8,21 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 camera_data = camera_calibration(
-   images_path='assets/input/images_calibration/charuco/samsung_a16',
-   chessboard_size=(10, 7),
+   images_path='assets/input/images_calibration/chessboard/samsung_a16',
+   chessboard_size=(6, 8),
    images_extension='jpg',
-   charuco=True, 
+   charuco=False, 
    aruco_dict_type=ArucoEnum.DICT_4X4_250.value,
-   square_length=0.033,
-   marker_length=0.025
+   square_length=0.012,
+   marker_length=0.007
 )
 
-video_source='assets/input/videos_test/samsung_a16_charuco_4x4.mp4'
+video_source='assets/input/videos_test/aruco4x4.mp4'
 
 video_poses = capture_video(
    camera_matrix=camera_data['camera_matrix'],
    dist_coeffs=camera_data['dist_coeffs'],
-   marker_length=0.103,
+   marker_length=0.02,
    video_source=video_source,
    aruco_dict_type=ArucoEnum.DICT_4X4_250.value
 )

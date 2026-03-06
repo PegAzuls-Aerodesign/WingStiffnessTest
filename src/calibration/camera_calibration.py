@@ -198,6 +198,10 @@ def camera_calibration(
                 all_object_points.append(obj_points)
                 all_image_points.append(img_points)
                 print(f"[{i+1}/{len(images)}] Charuco detected: {fname} (Corners: {len(charuco_ids)})")
+
+                cv2.aruco.drawDetectedCornersCharuco(img, charuco_corners, charuco_ids, (0, 255, 0))
+                cv2.imshow("Charuco Corners", img)
+                cv2.waitKey(0)
             else:
                 print(f"[{i+1}/{len(images)}] Failed to detect Charuco board: {fname} (Detected corners: {len(charuco_ids) if charuco_ids is not None else 0})")
         else:
@@ -209,6 +213,14 @@ def camera_calibration(
                 corners2 = cv2.cornerSubPix(gray, corners, (11, 11), (-1, -1), criteria)
                 all_image_points.append(corners2)
                 print(f"[{i+1}/{len(images)}] Chessboard detected: {fname}")
+
+                #cv2.drawChessboardCorners(img, chessboard_size, corners2, ret)
+                # resize and window for better visualization
+                #scale_factor = 1000 / img.shape[1]
+                #if scale_factor < 1:
+                #    img = cv2.resize(img, (0, 0), fx=scale_factor, fy=scale_factor)
+                #cv2.imshow("Chessboard Corners", img)  
+                #cv2.waitKey(500)
             else:
                 print(f"[{i+1}/{len(images)}] Failed to detect Chessboard: {fname}")
 

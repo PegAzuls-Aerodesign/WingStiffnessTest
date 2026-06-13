@@ -4,6 +4,7 @@ import numpy as np
 import glob
 
 from src.detection.aruco.enum_aruco import ArucoEnum
+from src.data_processing.preprocessor import process_calibration_image
 
 def load_camera_params(npz_path: str) -> dict:
       if not npz_path.endswith('.npz'):
@@ -49,15 +50,27 @@ def camera_calibration(
     charuco: bool = False,
     aruco_dict_type: int = ArucoEnum.DICT_6X6_50.value,
     square_length: float = 0.03,
-    marker_length: float = 0.02
+    marker_length: float = 0.02,
+    use_preprocessing: bool = False,
+    use_clahe: bool = False,
+    use_sharpening: bool = False,
+    preprocessing_debug: bool = False
 ) -> dict:
+    
+    # NOTE: Preprocessing is disabled by default for calibration.
+    # While preprocessing (CLAHE, sharpening) improves marker DETECTION,
+    # it can reduce corner PRECISION for calibration, increasing reprojection error.
+    # For calibration, accurate corner localization is critical. Enable only if needed.
 
     npz_path = npz_path.replace('.npz', f'_{images_path.split("/")[-1]}.npz')
+
+    if use_preprocessing:
+        npz_path = npz_path.replace('.npz', '_preprocessed.npz')
 
     if glob.glob(npz_path):
         camera_params = load_camera_params(npz_path)
         if camera_params:
-            print("Camera parameters already exist. Skipping calibration.")
+            print(f"Camera parameters already exist. Camera params path {npz_path}. Skipping calibration.")
             return camera_params
 
     all_object_points = []
@@ -110,6 +123,16 @@ def camera_calibration(
             image_size = img.shape[:2][::-1]
 
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        
+        # Pré-processamento de imagem para calibração
+        if use_preprocessing:
+            gray = process_calibration_image(
+                gray,
+                use_grayscale=True,
+                use_clahe=use_clahe,
+                use_sharpening=use_sharpening,
+                debug=preprocessing_debug
+            )
 
         if charuco:
             charuco_corners, charuco_ids, marker_corners, marker_ids = charuco_detector.detectBoard(gray)

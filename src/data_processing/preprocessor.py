@@ -162,3 +162,8 @@ def display_preprocessing_comparison(original: np.ndarray, processed: np.ndarray
     cv2.imshow(title, comparison)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
+
+# Em src/data_processing/preprocessor.py
+def apply_low_pass_filter(image: np.ndarray, kernel_size: int = 3) -> np.ndarray:
+    # Filtro de Mediana é ótimo para ArUco pois preserva bordas retas eliminando ruído sal e pimenta
+    return cv2.medianBlur(image, kernel_size)

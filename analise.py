@@ -63,41 +63,51 @@ if __name__ == "__main__":
    real_value_m = 12.15
    real_value_g = 15.62
 
-   print(f"\nResultados para os arquivos CSV originais (Fotos 1):")
+   # print(f"\nResultados para os arquivos CSV originais (Fotos 1):")
 
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1.csv', 2))
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1.csv', 2))
 
-   print(f"\nResultados para os arquivos CSV originais (Fotos 2):")
+   # print(f"\nResultados para os arquivos CSV originais (Fotos 2):")
 
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2.csv', 2))
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2.csv', 2))
 
-   print(f"\nResultados para os vídeo em grayscale (Fotos 1):")
+   # print(f"\nResultados para os vídeo em grayscale (Fotos 1):")
 
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1_grayscale.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1_grayscale.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1_grayscale.csv', 2))
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1_grayscale.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1_grayscale.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1_grayscale.csv', 2))
 
-   print(f"\nResultados para os vídeo em grayscale (Fotos 2):")
+   # print(f"\nResultados para os vídeo em grayscale (Fotos 2):")
 
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale.csv', 2))
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale.csv', 2))
    
-   print(f"\nResultados para fotos com pré-processamento (Fotos 2):")
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale_preprocessed.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale_preprocessed.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale_preprocessed.csv', 2))
+   # print(f"\nResultados para fotos com pré-processamento (Fotos 2):")
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale_preprocessed.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale_preprocessed.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale_preprocessed.csv', 2))
 
-   print(f"\nResultados para os vídeo com pré-processamento (Fotos 1):")
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1_grayscale_preprocessed_video.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1_grayscale_preprocessed_video.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1_grayscale_preprocessed_video.csv', 2))
+   # print(f"\nResultados para os vídeo com pré-processamento (Fotos 1):")
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_1_grayscale_preprocessed_video.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_1_grayscale_preprocessed_video.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_1_grayscale_preprocessed_video.csv', 2))
 
-   print(f"\nResultados para os vídeo com pré-processamento (Fotos 2):")
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale_preprocessed_video.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale_preprocessed_video.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale_preprocessed_video.csv', 2))
+   # print(f"\nResultados para os vídeo com pré-processamento (Fotos 2):")
+   # calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_grayscale_preprocessed_video.csv', 3))
+   # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale_preprocessed_video.csv', 2))
+   # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale_preprocessed_video.csv', 2))
+
+   print(f"\nResultados para os vídeo com pré-processamento normal (Fotos 2):")
+   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_normal.csv', 3))
+   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_normal.csv', 2))
+   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_normal.csv', 2))
+
+   print(f"\nResultados para os vídeo com pdi (Fotos 2):")
+   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_pdi.csv', 3))
+   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_pdi.csv', 2))
+   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_pdi.csv', 2))

@@ -1,38 +1,57 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 from math import sqrt
 
 from src.data_processing.load_data import load_data
 
-def calculate_marker_displacement(csv_path: str, aruco_id: int) -> float:
+import pandas as pd
+from math import sqrt
+from typing import Dict
+
+from src.data_processing.load_data import load_data
+
+def calculate_markers_displacement(csv_path: str) -> Dict[int, float]:
    '''
-   Calcula a distância euclidiana entre a posição inicial e final de um marcador ArUco.
+   Calcula a distância euclidiana entre a média das 5 posições iniciais e finais
+   para cada marcador ArUco presente no dataset.
    
    Args:
-      csv_path (str): Caminho do arquivo CSV com os dados do marcador.
-      aruco_id (int): ID do marcador ArUco.
+      csv_path (str): Caminho do arquivo CSV com os dados dos marcadores.
    
    Returns:
-      float: Distância euclidiana entre os pontos inicial e final.
+      Dict[int, float]: Dicionário onde a chave é o ID do marcador e o valor é o seu deslocamento.
    '''
    df = load_data(csv_path)
-   df = df[df['marker_id'] == aruco_id]
    
-   media_tvec_inicio_x = df['tvec_x'].head(5).mean()
-   media_tvec_inicio_y = df["tvec_y"].head(5).mean()
+   # Identifica todos os ArUcos (IDs) presentes no dataset
+   aruco_ids = df['marker_id'].unique()
+   resultados = {}
    
-   media_tvec_final_x = df["tvec_x"].tail(5).mean()
-   media_tvec_final_y = df["tvec_y"].tail(5).mean()
-   
-   diferenca_x = pow(media_tvec_final_x - media_tvec_inicio_x, 2)
-   diferenca_y = pow(media_tvec_final_y - media_tvec_inicio_y, 2)
-   distancia_euclidiana = sqrt(diferenca_x + diferenca_y)
-
    print(f"Arquivo: {csv_path}")
-   print(f"ID do Marcador: {aruco_id}")
-   print(f"Deslocamento (cm): {distancia_euclidiana:.6f}")
+   
+   for aruco_id in aruco_ids:
+      # Filtra o dataframe apenas para o marcador da iteração atual
+      df_marker = df[df['marker_id'] == aruco_id]
+      
+      # Ignora se por algum motivo não houver dados
+      if df_marker.empty:
+         continue
+         
+      media_tvec_inicio_x = df_marker['tvec_x'].head(5).mean()
+      media_tvec_inicio_y = df_marker["tvec_y"].head(5).mean()
+      
+      media_tvec_final_x = df_marker["tvec_x"].tail(5).mean()
+      media_tvec_final_y = df_marker["tvec_y"].tail(5).mean()
+      
+      diferenca_x = pow(media_tvec_final_x - media_tvec_inicio_x, 2)
+      diferenca_y = pow(media_tvec_final_y - media_tvec_inicio_y, 2)
+      distancia_euclidiana = sqrt(diferenca_x + diferenca_y)
 
-   return distancia_euclidiana
+      print(f"  -> ID do Marcador: {aruco_id} | Deslocamento (cm): {distancia_euclidiana:.6f}")
+      
+      resultados[aruco_id] = distancia_euclidiana
 
+   return resultados
 
 def calculate_percentage_difference(real_value: float, calculated_value: float) -> float:
    '''
@@ -102,12 +121,53 @@ if __name__ == "__main__":
    # calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_grayscale_preprocessed_video.csv', 2))
    # calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_grayscale_preprocessed_video.csv', 2))
 
-   print(f"\nResultados para os vídeo com pré-processamento normal (Fotos 2):")
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_normal.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_normal.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_normal.csv', 2))
+   #print(f"\nResultados para os vídeo com pré-processamento normal (Fotos 2):")
+   #calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_normal.csv', 3))
+   #calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_normal.csv', 2))
+   #calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_normal.csv', 2))
+#
+   #print(f"\nResultados para os vídeo com pdi (Fotos 2):")
+   #calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_pdi.csv', 3))
+   #calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_pdi.csv', 2))
+   #calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_pdi.csv', 2))
 
-   print(f"\nResultados para os vídeo com pdi (Fotos 2):")
-   calculate_percentage_difference(real_value_p, calculate_marker_displacement('assets/output/aruco_p_2_pdi.csv', 3))
-   calculate_percentage_difference(real_value_m, calculate_marker_displacement('assets/output/aruco_m_2_pdi.csv', 2))
-   calculate_percentage_difference(real_value_g, calculate_marker_displacement('assets/output/aruco_g_2_pdi.csv', 2))
+   real = 1.85
+   resultados = calculate_markers_displacement('assets/output/aruco_m_teste_final.csv')
+   
+   for i in resultados:
+      print(f"\nResultados para o marcador ID {i}:")
+      calculate_percentage_difference(real, resultados[i])
+
+      dataset = load_data('assets/output/aruco_m_teste_final.csv')
+      dataset_marker = dataset[dataset['marker_id'] == i]
+      
+      # subfiguras da variação dos eixos x e y ao longo do tempo
+      fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(15, 10))
+      fig.suptitle(f"Variação dos Eixos X e Y ao Longo do Tempo para o Marcador ID {i}")
+      ax1.plot(dataset_marker['frame'], dataset_marker['tvec_x'], marker=',', linestyle='-', color='blue')
+      ax1.set_xlabel('Frame')
+      ax1.set_ylabel('tvec_x (cm)')
+      ax1.grid()
+      ax2.plot(dataset_marker['frame'], dataset_marker['tvec_y'], marker=',', linestyle='-', color='orange')
+      ax2.set_xlabel('Frame')
+      ax2.set_ylabel('tvec_y (cm)')
+      ax2.grid()
+      ax3.plot(dataset_marker['frame'], dataset_marker['tvec_z'], marker=',', linestyle='-', color='green')
+      ax3.set_xlabel('Frame')
+      ax3.set_ylabel('tvec_z (cm)')
+      ax3.grid()
+      plt.tight_layout()
+      plt.show()
+
+   resultados = calculate_markers_displacement('assets/output/aruco_m_teste_final_sem_nitidez.csv')
+
+   for i in resultados:
+      print(f"\nResultados para o marcador ID {i} (sem nitidez):")
+      calculate_percentage_difference(real, resultados[i])
+
+   resultados = calculate_markers_displacement('assets/output/aruco_poses.csv')
+
+   for i in resultados:
+      print(f"\nResultados para o marcador ID {i} (sem nitidez):")
+      calculate_percentage_difference(real, resultados[i])
+

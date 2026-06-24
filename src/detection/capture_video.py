@@ -20,7 +20,9 @@ def capture_video(
    use_preprocessing: bool = True,
    use_clahe: bool = True,
    use_sharpening: bool = True,
-   preprocessing_debug: bool = False
+   preprocessing_debug: bool = False,
+   show_window: bool = True,
+   on_frame = None
 ) -> dict:
    '''
    Captures video from a specified source and detects ArUco markers in the frames.
@@ -120,10 +122,18 @@ def capture_video(
             cv2.drawFrameAxes(gray_display, camera_matrix, dist_coeffs, rvecs[i], tvecs[i], marker_length * 0.5, thickness=2)
          aruco.drawDetectedMarkers(gray_display, corners, ids)
       
-      cv2.imshow("Aruco Marker Detection (Grayscale)", gray_display)
+      if show_window:
+         cv2.imshow("Aruco Marker Detection (Grayscale)", gray_display)
+         if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
 
-      if cv2.waitKey(1) & 0xFF == ord('q'):
-         break
+      if on_frame is not None:
+         try:
+            # The callback can return False to stop the video processing
+            if on_frame(gray_display, frame_count) is False:
+               break
+         except Exception as e:
+            print(f"Error in on_frame callback: {e}")
 
    capture.release()
    cv2.destroyAllWindows()

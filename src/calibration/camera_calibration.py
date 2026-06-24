@@ -138,7 +138,7 @@ def camera_calibration(
             charuco_corners, charuco_ids, marker_corners, marker_ids = charuco_detector.detectBoard(gray)
 
             # Debug visual: mostra o que foi detectado em cada imagem
-            if marker_ids is not None and len(marker_ids) > 0:
+            if preprocessing_debug and marker_ids is not None and len(marker_ids) > 0:
                 img_debug = cv2.aruco.drawDetectedMarkers(img.copy(), marker_corners, marker_ids)
                 if charuco_corners is not None and len(charuco_corners) > 0:
                     img_debug = cv2.aruco.drawDetectedCornersCharuco(img_debug, charuco_corners, charuco_ids, (0, 255, 0))
@@ -213,5 +213,6 @@ def camera_calibration(
         'camera_matrix': camera_matrix,
         'dist_coeffs': dist_coeffs,
         'rvecs': rvecs,
-        'tvecs': tvecs
+        'tvecs': tvecs,
+        'rms': ret
     }
